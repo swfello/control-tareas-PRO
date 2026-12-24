@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Control de Tareas PRO: seguimiento académico de entregas por alumno, grupo y asignatura.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <title>Control de Tareas PRO</title>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Inicio">
+      <span class="brand-mark"><span>CT</span></span>
+      <span><b>CONTROL DE TAREAS</b><small>PRO · ACADEMIC TRACKER</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="connection" class="connection"><i></i> Conectando</span>
+      <button id="installBtn" class="icon-btn hidden" title="Instalar aplicación">⇩</button>
+      <button id="themeBtn" class="icon-btn" title="Cambiar tema">◐</button>
+    </div>
+  </header>
+
+  <main id="app" class="app-shell">
+    <section id="authView" class="auth-layout">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-line"></span> PLATAFORMA DE SEGUIMIENTO ACADÉMICO</span>
+        <h1>El progreso<br>se <em>demuestra.</em></h1>
+        <p>Administra entregas, mide el desempeño y comparte resultados con una experiencia académica de nivel profesional.</p>
+        <div class="hero-stats">
+          <div><strong>01</strong><span>Registra</span></div><div><strong>02</strong><span>Analiza</span></div><div><strong>03</strong><span>Comparte</span></div>
+        </div>
+      </div>
+      <div class="auth-card glass">
+        <div class="card-kicker">ACCESO SEGURO</div>
+        <h2>Bienvenido</h2>
+        <p class="muted">Ingresa con tu cuenta de docente.</p>
+        <form id="loginForm" class="form-stack">
+          <label>Correo electrónico<input id="email" type="email" autocomplete="username" placeholder="docente@escuela.edu" required></label>
+          <label>Contraseña<input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required minlength="6"></label>
+          <button class="btn btn-primary" type="submit">Iniciar sesión <span>→</span></button>
+        </form>
+        <div class="auth-divider"><span>o</span></div>
+        <button id="showStudent" class="btn btn-secondary" type="button">Consultar como alumno</button>
+        <p class="tiny-note">El acceso docente se crea desde el panel de autenticación de Supabase.</p>
+        <div id="authMessage" class="message" role="status"></div>
+      </div>
+    </section>
+
+    <section id="studentAccess" class="student-access hidden">
+      <button class="back-link" id="backLogin">← Volver al acceso docente</button>
+      <div class="auth-card glass student-card">
+        <div class="card-kicker">PORTAL DEL ALUMNO</div><h2>Consulta tu progreso</h2>
+        <p class="muted">Escribe el código personal que te proporcionó tu docente.</p>
+        <form id="studentForm" class="form-stack">
+          <label>Código de alumno<input id="studentCode" placeholder="Ej. CT-8F3K2" required></label>
+          <label>Mes<select id="studentMonth"></select></label>
+          <button class="btn btn-primary" type="submit">Ver mi resumen <span>→</span></button>
+        </form>
+        <div id="studentResult" class="student-result"></div>
+        <div id="studentMessage" class="message"></div>
+      </div>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="welcome-row">
+        <div><span class="eyebrow"><span class="eyebrow-line"></span> CENTRO DE CONTROL</span><h1>Panel <em>académico</em></h1><p class="muted">Gestiona tus grupos y monitorea cada entrega.</p></div>
+        <div class="user-chip"><span class="avatar-mini">D</span><span id="userEmail">Docente</span><button id="logoutBtn" class="text-btn">Salir ↗</button></div>
+      </div>
+      <div class="metric-grid">
+        <article class="metric-card"><div class="metric-top"><span>ALUMNOS</span><span class="metric-icon">♙</span></div><strong id="metricStudents">—</strong><small>En tus grupos</small></article>
+        <article class="metric-card"><div class="metric-top"><span>TAREAS ACTIVAS</span><span class="metric-icon">▤</span></div><strong id="metricTasks">—</strong><small>Actividades registradas</small></article>
+        <article class="metric-card"><div class="metric-top"><span>ENTREGAS</span><span class="metric-icon">✓</span></div><strong id="metricDeliveries">—</strong><small>Entregas registradas</small></article>
+        <article class="metric-card accent-metric"><div class="metric-top"><span>CUMPLIMIENTO</span><span class="metric-icon">◈</span></div><strong id="metricRate">—</strong><small>Promedio global</small></article>
+      </div>
+
+      <nav class="tabbar" aria-label="Secciones">
+        <button class="tab active" data-tab="overview">Resumen</button>
+        <button class="tab" data-tab="groups">Grupos</button>
+        <button class="tab" data-tab="students">Alumnos</button>
+        <button class="tab" data-tab="tasks">Tareas</button>
+        <button class="tab" data-tab="reports">Reportes</button>
+      </nav>
+
+      <section id="tab-overview" class="tab-panel">
+        <div class="section-heading"><div><span class="section-label">VISTA GENERAL</span><h2>Actividad reciente</h2></div><button class="btn btn-small btn-primary" data-goto="tasks">＋ Nueva tarea</button></div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-heading"><h3>Rendimiento por grupo</h3><span class="pill">GLOBAL</span></div><div id="groupPerformance" class="empty-state">Aún no hay grupos registrados.</div></article>
+          <article class="panel"><div class="panel-heading"><h3>Acciones rápidas</h3></div><div class="quick-actions">
+            <button data-goto="groups"><span>＋</span><b>Crear grupo</b><small>Organiza tus clases</small></button>
+            <button data-goto="students"><span>♙</span><b>Agregar alumno</b><small>Construye tu padrón</small></button>
+            <button data-goto="tasks"><span>▤</span><b>Registrar tarea</b><small>Define una actividad</small></button>
+            <button data-goto="reports"><span>▧</span><b>Generar reporte</b><small>Comparte resultados</small></button>
+          </div></article>
+        </div>
+      </section>
+
+      <section id="tab-groups" class="tab-panel hidden">
+        <div class="section-heading"><div><span class="section-label">ESTRUCTURA ACADÉMICA</span><h2>Mis grupos</h2></div></div>
+        <div class="management-grid">
+          <form id="groupForm" class="panel form-stack"><h3>Crear grupo</h3><label>Nombre del grupo<input id="groupName" placeholder="Ej. 606" required></label><label>Grado / semestre<input id="groupGrade" placeholder="Ej. Sexto semestre"></label><label>Asignatura<input id="groupSubject" placeholder="Ej. Diseño Web" required></label><label>Profesor<input id="groupTeacher" placeholder="Nombre del docente"></label><label>Escuela<input id="groupSchool" placeholder="Nombre del plantel"></label><button class="btn btn-primary">Guardar grupo</button></form>
+          <div id="groupsList" class="list-stack"><div class="empty-state">Cargando grupos…</div></div>
+        </div>
+      </section>
+
+      <section id="tab-students" class="tab-panel hidden">
+        <div class="section-heading"><div><span class="section-label">PADRÓN ESCOLAR</span><h2>Alumnos</h2></div></div>
+        <div class="management-grid">
+          <form id="studentFormTeacher" class="panel form-stack"><h3>Registrar alumno</h3><label>Grupo<select id="studentGroup" required></select></label><label>Nombre completo<input id="studentName" placeholder="Nombre del alumno" required></label><label>Matrícula (opcional)<input id="studentNumber" placeholder="Número de control"></label><label>Fotografía<input id="studentPhoto" type="file" accept="image/*" capture="user"></label><div class="photo-preview" id="photoPreview">FOTO DEL ALUMNO</div><button class="btn btn-primary">Guardar alumno</button></form>
+          <div><div class="filter-row"><input id="studentSearch" placeholder="Buscar alumno…"><select id="studentFilterGroup"><option value="">Todos los grupos</option></select></div><div id="studentsList" class="list-stack"></div></div>
+        </div>
+      </section>
+
+      <section id="tab-tasks" class="tab-panel hidden">
+        <div class="section-heading"><div><span class="section-label">CONTROL DE ACTIVIDADES</span><h2>Tareas y entregas</h2></div></div>
+        <div class="management-grid">
+          <form id="taskForm" class="panel form-stack"><h3>Crear tarea</h3><label>Grupo<select id="taskGroup" required></select></label><label>Título de la tarea<input id="taskTitle" placeholder="Ej. Práctica de CSS" required></label><label>Descripción<textarea id="taskDescription" rows="3" placeholder="Indicaciones (opcional)"></textarea></label><label>Fecha asignada<input id="taskDate" type="date" required></label><label>Fecha límite<input id="taskDue" type="date"></label><button class="btn btn-primary">Crear tarea</button></form>
+          <div><div class="filter-row"><select id="taskFilterGroup"><option value="">Todos los grupos</option></select><input id="taskFilterMonth" type="month"></div><div id="tasksList" class="list-stack"></div></div>
+        </div>
+      </section>
+
+      <section id="tab-reports" class="tab-panel hidden">
+        <div class="section-heading"><div><span class="section-label">ANÁLISIS Y DIFUSIÓN</span><h2>Reportes mensuales</h2></div></div>
+        <div class="report-layout">
+          <div class="panel form-stack"><h3>Configurar reporte</h3><label>Grupo<select id="reportGroup"></select></label><label>Alumno<select id="reportStudent"></select></label><label>Mes<input id="reportMonth" type="month"></label><button id="generatePoster" class="btn btn-primary" type="button">Generar poster 1080 × 1920</button><button id="exportCsv" class="btn btn-secondary" type="button">Exportar datos CSV</button><button id="printReport" class="btn btn-secondary" type="button">Exportar PDF / Imprimir</button></div>
+          <div class="poster-wrap"><div class="poster-placeholder" id="posterPlaceholder"><span>✦</span><b>POSTER ACADÉMICO</b><small>Selecciona grupo, alumno y mes para generar el resumen visual.</small></div><canvas id="posterCanvas" width="1080" height="1920" class="hidden"></canvas><div id="posterActions" class="poster-actions hidden"><button id="downloadPoster" class="btn btn-primary">Descargar imagen</button><button id="sharePoster" class="btn btn-secondary">Compartir</button><button id="whatsappPoster" class="btn btn-secondary">WhatsApp</button></div></div>
+        </div>
+      </section>
+    </section>
+    <footer class="footer"><span>CONTROL DE TAREAS <b>PRO</b></span><span>GESTIÓN ACADÉMICA INTELIGENTE · 2026</span></footer>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
